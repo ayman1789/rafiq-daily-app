@@ -1,0 +1,32 @@
+{
+  "name": "رفيق — مساعدك اليومي ووردك القرآني",
+  "short_name": "رفيق",
+  "description": "مساعد يومي للمهام بالصوت والكتابة مع التذكير كل 4 ساعات، التعلّم الذاتي، وضع الصمت عند الإنجاز، والورد اليومي للقرآن الكريم بالتفسير الميسر.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f7f5",
+  "theme_color": "#0f766e",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

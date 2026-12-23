@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="رفيق" />
+  <meta name="description" content="رفيق — مساعدك اليومي للمهام بالصوت والكتابة مع التذكير كل 4 ساعات، التعلّم الذاتي، وضع الصمت عند الإنجاز، والورد اليومي للقرآن الكريم بالتفسير الميسر." />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png" />
+  <title>رفيق — مساعدك اليومي ووردك القرآني</title>
+  <style>
+    :root {
+      --bg: #f4f6f4;
+      --card: #ffffff;
+      --card-muted: #f8faf8;
+      --border: #dfe5e0;
+      --text: #16201c;
+      --muted: #5c6b64;
+      --placeholder: #8a9891;
+      --primary: #0f766e;
+      --primary-fg: #ffffff;
+      --primary-soft: rgba(15, 118, 110, 0.12);
+      --secondary: #edf2ee;
+      --success: #15803d;
+      --success-soft: rgba(21, 128, 61, 0.12);
+      --warning: #b45309;
+      --warning-soft: rgba(180, 83, 9, 0.12);
+      --error: #dc2626;
+      --error-soft: rgba(220, 38, 38, 0.12);
+      --link: #0f766e;
+      --mushaf-bg: #fcf8ee;
+      --mushaf-border: #dfd2b5;
+      --shadow: 0 1px 3px rgba(16, 32, 24, 0.06);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.18);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1412;
+        --card: #171f1c;
+        --card-muted: #121916;
+        --border: #26322d;
+        --text: #eef3f0;
+        --muted: #98a9a1;
+        --placeholder: #687971;
+        --primary: #14b8a6;
+        --primary-fg: #06211e;
+        --primary-soft: rgba(20, 184, 166, 0.16);
+        --secondary: #1f2a26;
+        --success: #22c55e;
+        --success-soft: rgba(34, 197, 94, 0.14);
+        --warning: #f59e0b;
+        --warning-soft: rgba(245, 158, 11, 0.14);
+        --error: #ef4444;
+        --error-soft: rgba(239, 68, 68, 0.15);
+        --link: #2dd4bf;
+        --mushaf-bg: #1a1d17;
+        --mushaf-border: #3a3525;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+        --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geeza Pro', 'Segoe UI', system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 580px;
+      margin: 0 auto;
+      padding: calc(12px + env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header.app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .date-pill {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--secondary);
+      color: var(--muted);
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      box-shadow: var(--shadow);
+    }
+    .card-soft {
+      background: var(--card-muted);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-radius: 16px;
+      padding: 13px 15px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+    .status-banner.silence {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+    .status-title { font-size: 13.5px; font-weight: 700; margin: 0 0 2px; }
+    .status-banner.silence .status-title { color: var(--success); }
+    .status-sub { font-size: 12px; color: var(--muted); margin: 0; }
+    .pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pill-primary { background: var(--primary-soft); color: var(--primary); }
+    .pill-secondary { background: var(--secondary); color: var(--text); }
+    .pill-warning { background: var(--warning-soft); color: var(--warning); }
+    .pill-error { background: var(--error-soft); color: var(--error); }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      gap: 5px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex: 1;
+      min-width: fit-content;
+      white-space: nowrap;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tab-btn:hover { background: var(--secondary); color: var(--text); }
+    .tab-btn.active { background: var(--primary); color: var(--primary-fg); }
+
+    .tab-panel { display: none; flex-direction: column; gap: 14px; animation: fadeIn 0.2s ease-out; }
+    .tab-panel.active { display: flex; }
+
+    /* Buttons & Inputs */
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.15s, background 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.65; cursor: default; }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); }
+    .btn-secondary { background: var(--secondary); color: var(--text); border-color: var(--border); }
+    .btn-outline { background: var(--card); color: var(--text); border-color: var(--border); }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 10px; }
+    .btn-icon { width: 42px; height: 42px; padding: 0; font-size: 18px; position: relative; flex-shrink: 0; }
+    .btn-link { background: transparent; border: none; color: var(--link); font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; font-family: inherit; }
+    .btn-link:hover { text-decoration: underline; }
+
+    .input, .select {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input::placeholder { color: var(--placeholder); }
+    .input:focus, .select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .row { display: flex; align-items: center; gap: 8px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1; min-width: 0; }
+
+    /* Predictions chips */
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .chip:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Progress */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--secondary);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Task Items */
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 12px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      transition: border-color 0.15s, opacity 0.15s;
+    }
+    .task-item.done { opacity: 0.68; background: var(--card-muted); }
+    .check-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2px solid var(--muted);
+      background: transparent;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .task-item.done .check-btn { background: var(--success); border-color: var(--success); }
+    .task-title { font-size: 14px; font-weight: 600; word-break: break-word; }
+    .task-item.done .task-title { text-decoration: line-through; color: var(--muted); }
+    .task-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .del-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 15px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+    .del-btn:hover { color: var(--error); background: var(--error-soft); }
+
+    /* Quran Mushaf */
+    .mushaf {
+      background: var(--mushaf-bg);
+      border: 1.5px solid var(--mushaf-border);
+      border-radius: 20px;
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+    }
+    .quran-text {
+      font-family: 'Traditional Arabic', 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', 'Geeza Pro', 'Times New Roman', serif;
+      line-height: 2.2;
+      margin: 0;
+    }
+    .mushaf-header {
+      text-align: center;
+      border-bottom: 1px solid var(--mushaf-border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .mushaf-title { font-size: 23px; font-weight: 700; margin: 4px 0 0; }
+    .surah-band {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 6px 12px;
+      border-radius: 10px;
+      margin: 12px 0 10px;
+    }
+    .ayah-block {
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--mushaf-border);
+    }
+    .ayah-block:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .ayah-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.65em;
+      height: 1.65em;
+      margin: 0 4px;
+      padding: 0 4px;
+      font-size: 0.6em;
+      font-family: system-ui, -apple-system, sans-serif;
+      border-radius: 999px;
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .tafsir-box {
+      margin-top: 8px;
+      font-size: 13px;
+      line-height: 1.75;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .tafsir-label { font-weight: 700; color: var(--primary); }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 13px 8px;
+      text-align: center;
+    }
+    .stat-val { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .stat-lbl { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Form Grid */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 440px) {
+      .settings-grid { grid-template-columns: 1fr; }
+    }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13.5px;
+      padding: 4px 0;
+      cursor: pointer;
+    }
+    .switch-row input { width: 18px; height: 18px; accent-color: var(--primary); }
+
+    /* Toast & Modal */
+    #toast-container {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      max-width: 460px;
+      width: 100%;
+      padding: 10px 15px;
+      border-radius: 13px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      animation: fadeIn 0.2s ease-out;
+    }
+    .toast-info { background: var(--text); color: var(--bg); }
+    .toast-success { background: var(--success); color: #fff; }
+    .toast-warning { background: var(--warning); color: #fff; }
+    .toast-error { background: var(--error); color: #fff; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+      padding-bottom: calc(14px + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; } }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    /* Animations */
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.65; }
+      100% { transform: scale(1.4); opacity: 0; }
+    }
+    .mic-pulse::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background: var(--error);
+      animation: pulseRing 1.2s ease-out infinite;
+    }
+    .mic-pulse span { position: relative; z-index: 1; }
+    .hidden { display: none !important; }
+    .empty-done { text-align: center; padding: 20px 10px; }
+    .section-h { margin: 0; font-size: 14.5px; font-weight: 700; }
+    .muted-xs { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+    .divider { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 2px; }
+    .mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  </style>
+</head>
+<body>
+
+  <div id="toast-container"></div>
+
+  <!-- Reminder Modal -->
+  <div id="reminder-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="row-between" style="align-items:flex-start;">
+        <div>
+          <span class="pill pill-warning" style="display:inline-block;margin-bottom:6px;">تذكير المتابعة الدورية</span>
+          <h2 id="reminder-title" style="margin:0;font-size:17px;">عملت إيه في مهامك؟</h2>
+        </div>
+        <button id="reminder-close" class="del-btn" aria-label="إغلاق">✕</button>
+      </div>
+      <p id="reminder-body" class="muted-xs" style="font-size:13px;line-height:1.6;"></p>
+      <div id="reminder-pending-list" style="display:flex;flex-direction:column;gap:8px;max-height:200px;overflow-y:auto;"></div>
+      <div class="row wrap">
+        <button id="reminder-voice-btn" class="btn btn-primary flex-1">🎙️ أقولك خلصت إيه بالصوت</button>
+        <button id="reminder-open-wird-btn" class="btn btn-secondary hidden">📖 افتح الورد</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <h1>
+          <span>رفيق</span>
+          <span class="date-pill" id="today-date-label"></span>
+        </h1>
+        <p>مساعدك اليومي للمهام والورد القرآني</p>
+      </div>
+      <button id="btn-test-reminder" class="btn btn-outline btn-sm" type="button">🔔 اختبر التذكير</button>
+    </header>
+
+    <!-- Status / Silence Banner -->
+    <section id="status-banner" class="status-banner"></section>
+
+    <!-- Tabs -->
+    <nav class="tabs" role="tablist">
+      <button data-tab="today" class="tab-btn active" type="button">📋 مهام اليوم</button>
+      <button data-tab="quran" class="tab-btn" type="button">📖 الورد اليومي</button>
+      <button data-tab="learn" class="tab-btn" type="button">🧠 التعلّم</button>
+      <button data-tab="settings" class="tab-btn" type="button">⚙️ الإعدادات</button>
+    </nav>
+
+    <!-- TAB 1: TODAY -->
+    <main id="tab-today" class="tab-panel active">
+
+      <section class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="row-between" style="align-items:flex-start;">
+          <div>
+            <h2 class="section-h">إيه المهام المطلوبة منك النهاردة؟</h2>
+            <p class="muted-xs">احكي بالصوت أو اكتب. قول «خلصت كذا» أو «خلصت الورد» عشان أشيلها من التذكير فوراً.</p>
+          </div>
+          <span id="speech-status-badge" class="pill pill-error hidden">جاري الاستماع...</span>
+        </div>
+
+        <form id="command-form" class="row">
+          <input id="command-input" class="input flex-1" type="text" placeholder="مثال: مراجعة الطلبات... أو: خلصت الورد" />
+          <button id="voice-btn" type="button" class="btn btn-secondary btn-icon" title="تحدث بالصوت" aria-label="إدخال صوتي">
+            <span id="voice-btn-icon">🎙️</span>
+          </button>
+          <button type="submit" class="btn btn-primary" style="height:42px;flex-shrink:0;">إرسال</button>
+        </form>
+
+        <div id="voice-transcript-box" class="card-soft hidden" style="font-size:12.5px;"></div>
+
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          <div class="row-between" style="font-size:12px;color:var(--muted);">
+            <span>✨ مهام متوقعة لك اليوم (بناءً على عاداتك):</span>
+            <button id="refresh-predictions" type="button" class="btn-link">تحديث</button>
+          </div>
+          <div id="predictions-list" class="row wrap" style="gap:6px;"></div>
+        </div>
+      </section>
+
+      <section class="card" style="display:flex;flex-direction:column;gap:9px;">
+        <div class="row-between" style="font-size:12.5px;">
+          <strong>تقدم اليوم</strong>
+          <span id="progress-label" class="mono" style="color:var(--muted);">0 / 0</span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-bar" class="progress-fill" style="width:0%;"></div>
+        </div>
+        <div class="row-between wrap" style="font-size:12px;color:var(--muted);">
+          <span id="next-reminder-text">التذكير القادم: —</span>
+          <button id="btn-complete-all" type="button" class="btn-link">إنهاء كل المهام</button>
+        </div>
+      </section>
+
+      <section class="card" style="display:flex;flex-direction:column;gap:11px;">
+        <div class="row-between">
+          <h3 class="section-h">قائمة المهام والتذكير</h3>
+          <span id="pending-count-pill" class="pill pill-secondary"></span>
+        </div>
+        <div id="tasks-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div id="all-done-empty" class="empty-done hidden">
+          <div style="font-size:32px;">🌙</div>
+          <p style="margin:6px 0 3px;font-weight:700;color:var(--success);">أتممت كل مهامك والورد اليومي!</p>
+          <p class="muted-xs">وضع الصمت مفعّل تلقائياً — لن أزعجك بأي تذكير حتى الساعة <span id="silence-until-time">11:00 ص</span> غداً.</p>
+        </div>
+      </section>
+
+      <section class="card-soft" style="display:flex;flex-direction:column;gap:7px;">
+        <strong style="font-size:12.5px;">أمثلة أوامر صوتية أو كتابية:</strong>
+        <div class="row wrap" style="gap:6px;">
+          <button type="button" data-quick-cmd="مراجعة حسابات الصيدلية" class="chip quick-cmd">+ مراجعة حسابات الصيدلية</button>
+          <button type="button" data-quick-cmd="خلصت الورد" class="chip quick-cmd">✓ خلصت الورد</button>
+          <button type="button" data-quick-cmd="اتصال بالمورد" class="chip quick-cmd">+ اتصال بالمورد</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: QURAN WIRD -->
+    <section id="tab-quran" class="tab-panel">
+      <div class="card" style="display:flex;flex-direction:column;gap:11px;">
+        <div class="row-between wrap">
+          <div>
+            <h2 class="section-h">الورد اليومي للقرآن الكريم</h2>
+            <p class="muted-xs">التفسير المعتمد: <strong>التفسير الميسر</strong> (مجمع الملك فهد لطباعة المصحف الشريف)</p>
+          </div>
+          <div class="row" style="gap:6px;">
+            <button id="font-dec" type="button" class="btn btn-outline btn-sm" title="تصغير الخط">A-</button>
+            <button id="font-inc" type="button" class="btn btn-outline btn-sm" title="تكبير الخط">A+</button>
+          </div>
+        </div>
+        <div class="row wrap divider">
+          <select id="wird-selector" class="select flex-1" style="min-width:190px;"></select>
+          <button id="toggle-tafsir-btn" type="button" class="btn btn-secondary btn-sm" style="height:40px;">إخفاء التفسير</button>
+        </div>
+      </div>
+
+      <article class="mushaf">
+        <div class="mushaf-header">
+          <div id="wird-meta" class="muted-xs"></div>
+          <h3 id="wird-title" class="quran-text mushaf-title"></h3>
+        </div>
+        <div id="wird-content"></div>
+        <div class="divider" style="margin-top:16px;display:flex;flex-direction:column;gap:10px;">
+          <div class="muted-xs" style="text-align:center;">
+            سلسلة المواظبة على الورد: <strong id="quran-streak-label" style="color:var(--text);">0 يوم</strong>
+          </div>
+          <div class="row">
+            <button id="prev-wird-btn" type="button" class="btn btn-outline btn-sm" style="height:42px;">السابق</button>
+            <button id="complete-wird-btn" type="button" class="btn btn-success flex-1" style="height:42px;">✓ أتممت قراءة ورد اليوم</button>
+            <button id="next-wird-btn" type="button" class="btn btn-outline btn-sm" style="height:42px;">التالي</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 3: LEARN -->
+    <section id="tab-learn" class="tab-panel">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div id="stat-total-done" class="stat-val">0</div>
+          <div class="stat-lbl">مهمة منجزة</div>
+        </div>
+        <div class="stat-card">
+          <div id="stat-quran-streak" class="stat-val" style="color:var(--success);">0</div>
+          <div class="stat-lbl">أيام ورد متصلة</div>
+        </div>
+        <div class="stat-card">
+          <div id="stat-learned-count" class="stat-val" style="color:var(--primary);">0</div>
+          <div class="stat-lbl">عادة مكتشفة</div>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <h2 class="section-h">كيف يتعلّم رفيق منك؟</h2>
+          <p class="muted-xs" style="line-height:1.7;">
+            كل مهمة تضيفها أو تنهيها تُحفَظ في ذاكرة جهازك مع اليوم الذي تكررت فيه. مع الوقت يرتفع تقييم المهام المتكررة وتظهر لك تلقائياً في اقتراحات الصباح.
+          </p>
+        </div>
+        <div id="learned-habits-list" style="display:flex;flex-direction:column;gap:9px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SETTINGS -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="card" style="display:flex;flex-direction:column;gap:13px;">
+        <h2 class="section-h">جدول التذكير اليومي</h2>
+        <div class="settings-grid">
+          <div class="field">
+            <label for="setting-morning-time">وقت سؤال الصباح اليومي</label>
+            <input id="setting-morning-time" class="input" type="time" value="11:00" />
+          </div>
+          <div class="field">
+            <label for="setting-interval-hours">فاصل التذكير (بالساعات)</label>
+            <select id="setting-interval-hours" class="select">
+              <option value="2">كل ساعتين</option>
+              <option value="3">كل 3 ساعات</option>
+              <option value="4" selected>كل 4 ساعات (الافتراضي)</option>
+              <option value="6">كل 6 ساعات</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="divider" style="display:flex;flex-direction:column;gap:6px;">
+          <label class="switch-row">
+            <span>تنبيه صوتي هادئ عند التذكير</span>
+            <input id="setting-sound" type="checkbox" checked />
+          </label>
+          <label class="switch-row">
+            <span>إدراج الورد اليومي تلقائياً كل يوم</span>
+            <input id="setting-auto-wird" type="checkbox" checked />
+          </label>
+        </div>
+
+        <div class="row wrap divider">
+          <button id="btn-enable-notifications" type="button" class="btn btn-primary flex-1">تفعيل إشعارات المتصفح</button>
+          <button id="btn-reset-demo" type="button" class="btn btn-secondary">بدء يوم جديد</button>
+        </div>
+
+        <div id="schedule-preview" class="card-soft" style="font-size:12px;color:var(--muted);line-height:1.7;"></div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--muted);line-height:1.75;">
+        <h3 class="section-h" style="color:var(--text);">📱 طريقة التثبيت على الآيفون (PWA)</h3>
+        <ol style="margin:0;padding-right:18px;display:flex;flex-direction:column;gap:4px;">
+          <li>افتح هذا الرابط من متصفح <strong>Safari</strong> على الآيفون.</li>
+          <li>اضغط زر <strong>المشاركة (Share)</strong> ← <strong>«إضافة إلى الشاشة الرئيسية»</strong>.</li>
+          <li>لتنبيه يومي تلقائي والموبايل مقفول، افتح تطبيق <strong>الاختصارات (Shortcuts)</strong> ← <strong>الأتمتة (Automation)</strong> ← اضبط وقتاً يومياً الساعة <strong>11:00 ص</strong> (وكل 4 ساعات لو تحب) لإظهار إشعار أو فتح «رفيق».</li>
+        </ol>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // Verified Quran pages & verbatim Tafsir Al-Muyassar (King Fahd Complex)
+    const QURAN_WIRDS = [
+      {
+        id: 'wird-1',
+        label: 'اليوم ١ — سورة الفاتحة (ص ١)',
+        meta: 'مكية • ٧ آيات • الصفحة ١ من المصحف الشريف',
+        title: 'سُورَةُ الفَاتِحَةِ',
+        sections: [{
+          subtitle: '',
+          verses: [
+            { num: 1, text: 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ', tafsir: 'أبتدئ قراءة القرآن باسم الله مستعينا به، (اللهِ) علم على الرب -تبارك وتعالى- المعبود بحق دون سواه، وهو أخص أسماء الله تعالى، ولا يسمى به غيره سبحانه. (الرَّحْمَنِ) ذي الرحمة العامة الذي وسعت رحمته جميع الخلق، (الرَّحِيمِ) بالمؤمنين.' },
+            { num: 2, text: 'ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ', tafsir: 'الثناء على الله بصفاته التي كلُّها أوصاف كمال، وبنعمه الظاهرة والباطنة، الدينية والدنيوية، وفي ضمنه أَمْرٌ لعباده أن يحمدوه، فهو المستحق له وحده، وهو سبحانه المنشئ للخلق، القائم بأمورهم، المربي لجميع خلقه بنعمه.' },
+            { num: 3, text: 'ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ', tafsir: '(الرَّحْمَنِ) الذي وسعت رحمته جميع الخلق، (الرَّحِيمِ) بالمؤمنين، وهما اسمان من أسماء الله تعالى.' },
+            { num: 4, text: 'مَٰلِكِ يَوۡمِ ٱلدِّينِ', tafsir: 'وهو سبحانه وحده مالك يوم القيامة، وهو يوم الجزاء على الأعمال. وفي قراءة المسلم لهذه الآية في كل ركعة من صلواته تذكير له باليوم الآخر، وحثٌّ له على الاستعداد بالعمل الصالح.' },
+            { num: 5, text: 'إِيَّاكَ نَعۡبُدُ وَإِيَّاكَ نَسۡتَعِينُ', tafsir: 'إنا نخصك وحدك بالعبادة، ونستعين بك وحدك في جميع أمورنا، فالأمر كله بيدك، لا يملك منه أحد مثقال ذرة.' },
+            { num: 6, text: 'ٱهۡدِنَا ٱلصِّرَٰطَ ٱلۡمُسۡتَقِيمَ', tafsir: 'دُلَّنا، وأرشدنا، ووفقنا إلى الطريق المستقيم، وثبتنا عليه حتى نلقاك، وهو الإسلام، الذي هو الطريق الواضح الموصل إلى رضوان الله وإلى جنته.' },
+            { num: 7, text: 'صِرَٰطَ ٱلَّذِينَ أَنۡعَمۡتَ عَلَيۡهِمۡ غَيۡرِ ٱلۡمَغۡضُوبِ عَلَيۡهِمۡ وَلَا ٱلضَّآلِّينَ', tafsir: 'طريق الذين أنعمت عليهم من النبيين والصدِّيقين والشهداء والصالحين، فهم أهل الهداية والاستقامة، ولا تجعلنا ممن سلك طريق المغضوب عليهم الذين عرفوا الحق ولم يعملوا به، ولا الضالين الذين لم يهتدوا فضلوا الطريق.' }
+          ]
+        }]
+      },
+      {
+        id: 'wird-2',
+        label: 'اليوم ٢ — آية الكرسي (البقرة: ٢٥٥)',
+        meta: 'مدنية • أعظم آية في القرآن الكريم • ص ٤٢',
+        title: 'آيَةُ الكُرۡسِيِّ — سُورَةُ البَقَرَةِ',
+        sections: [{
+          subtitle: '',
+          verses: [
+            { num: 255, text: 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ', tafsir: 'الله الذي لا يستحق الألوهية والعبودية إلا هو، الحيُّ الذي له جميع معاني الحياة الكاملة كما يليق بجلاله، القائم على كل شيء، لا تأخذه سِنَة أي: نعاس، ولا نوم، كل ما في السماوات وما في الأرض ملك له، ولا يتجاسر أحد أن يشفع عنده إلا بإذنه، محيط علمه بجميع الكائنات ماضيها وحاضرها ومستقبلها، يعلم ما بين أيدي الخلائق من الأمور المستقبلة، وما خلفهم من الأمور الماضية، ولا يَطَّلعُ أحد من الخلق على شيء من علمه إلا بما أعلمه الله وأطلعه عليه. وسع كرسيه السماوات والأرض، ولا يعلم كيفيته إلا الله سبحانه، ولا يثقله سبحانه حفظهما، وهو العلي بذاته وصفاته على جميع مخلوقاته، الجامع لجميع صفات العظمة والكبرياء. وهذه الآية أعظم آية في القرآن، وتسمى: (آية الكرسي).' }
+          ]
+        }]
+      },
+      {
+        id: 'wird-3',
+        label: 'اليوم ٣ — الضحى والشرح (ص ٥٩٦)',
+        meta: 'مكيتان • الصفحة ٥٩٦ من المصحف الشريف',
+        title: 'سُورَةُ الضُّحَىٰ وَسُورَةُ الشَّرۡحِ',
+        sections: [
+          {
+            subtitle: 'سُورَةُ الضُّحَىٰ (مكية • ١١ آية)',
+            verses: [
+              { num: '1-3', text: 'وَٱلضُّحَىٰ ﴿١﴾ وَٱلَّيۡلِ إِذَا سَجَىٰ ﴿٢﴾ مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ ﴿٣﴾', tafsir: 'أقسم الله بوقت الضحى، والمراد به النهار كله، وبالليل إذا سكن بالخلق واشتد ظلامه. ما تركك -أيها النبي- ربك، وما أبغضك بإبطاء الوحي عنك.' },
+              { num: '4-5', text: 'وَلَلۡأٓخِرَةُ خَيۡرٞ لَّكَ مِنَ ٱلۡأُولَىٰ ﴿٤﴾ وَلَسَوۡفَ يُعۡطِيكَ رَبُّكَ فَتَرۡضَىٰٓ ﴿٥﴾', tafsir: 'ولَلدَّار الآخرة خير لك من دار الدنيا، ولسوف يعطيك ربك -أيها النبي- مِن أنواع الإنعام في الآخرة، فترضى بذلك.' },
+              { num: '6-8', text: 'أَلَمۡ يَجِدۡكَ يَتِيمٗا فَ‍َٔاوَىٰ ﴿٦﴾ وَوَجَدَكَ ضَآلّٗا فَهَدَىٰ ﴿٧﴾ وَوَجَدَكَ عَآئِلٗا فَأَغۡنَىٰ ﴿٨﴾', tafsir: 'ألم يَجِدْك من قبلُ يتيمًا، فآواك ورعاك؟ ووجدك لا تدري ما الكتاب ولا الإيمان، فعلَّمك ما لم تكن تعلم، ووفقك لأحسن الأعمال؟ ووجدك فقيرًا، فساق لك رزقك، وأغنى نفسك بالقناعة والصبر؟' },
+              { num: '9-11', text: 'فَأَمَّا ٱلۡيَتِيمَ فَلَا تَقۡهَرۡ ﴿٩﴾ وَأَمَّا ٱلسَّآئِلَ فَلَا تَنۡهَرۡ ﴿١٠﴾ وَأَمَّا بِنِعۡمَةِ رَبِّكَ فَحَدِّثۡ ﴿١١﴾', tafsir: 'فأما اليتيم فلا تُسِئْ معاملته، وأما السائل فلا تزجره، بل أطعمه، واقض حاجته، وأما بنعمة ربك التي أسبغها عليك فتحدث بها.' }
+            ]
+          },
+          {
+            subtitle: 'سُورَةُ الشَّرۡحِ (مكية • ٨ آيات)',
+            verses: [
+              { num: '1-4', text: 'أَلَمۡ نَشۡرَحۡ لَكَ صَدۡرَكَ ﴿١﴾ وَوَضَعۡنَا عَنكَ وِزۡرَكَ ﴿٢﴾ ٱلَّذِيٓ أَنقَضَ ظَهۡرَكَ ﴿٣﴾ وَرَفَعۡنَا لَكَ ذِكۡرَكَ ﴿٤﴾', tafsir: 'ألم نوسع -أيها النبي- لك صدرك لشرائع الدين، والدعوة إلى الله، والاتصاف بمكارم الأخلاق، وحططنا عنك بذلك حِمْلك الذي أثقل ظهرك، وجعلناك في منزلة رفيعة عالية؟' },
+              { num: '5-6', text: 'فَإِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرًا ﴿٥﴾ إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرٗا ﴿٦﴾', tafsir: 'فلا يثنك أذى أعدائك عن نشر الرسالة؛ فإن مع الضيق فرجًا، إن مع الضيق فرجًا.' },
+              { num: '7-8', text: 'فَإِذَا فَرَغۡتَ فَٱنصَبۡ ﴿٧﴾ وَإِلَىٰ رَبِّكَ فَٱرۡغَب ﴿٨﴾', tafsir: 'فإذا فرغت من أمور الدنيا وأشغالها فَجِدَّ في العبادة، وإلى ربك وحده فارغب فيما عنده.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'wird-4',
+        label: 'اليوم ٤ — الإخلاص والفلق والناس (ص ٦٠٤)',
+        meta: 'المعوذات • الصفحة ٦٠٤ من المصحف الشريف',
+        title: 'سُوَرُ الإِخۡلَاصِ وَالفَلَقِ وَالنَّاسِ',
+        sections: [
+          {
+            subtitle: 'سُورَةُ الإِخۡلَاصِ (مكية • ٤ آيات)',
+            verses: [
+              { num: 1, text: 'قُلۡ هُوَ ٱللَّهُ أَحَدٌ', tafsir: 'قل -أيها الرسول-: هو الله المتفرد بالألوهية والربوبية والأسماء والصفات، لا يشاركه أحد فيها.' },
+              { num: 2, text: 'ٱللَّهُ ٱلصَّمَدُ', tafsir: 'الله وحده المقصود في قضاء الحوائج والرغائب.' },
+              { num: 3, text: 'لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ', tafsir: 'ليس له ولد ولا والد ولا صاحبة.' },
+              { num: 4, text: 'وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ', tafsir: 'ولم يكن له مماثلا ولا مشابهًا أحد من خلقه، لا في أسمائه ولا في صفاته، ولا في أفعاله، تبارك وتعالى وتقدَّس.' }
+            ]
+          },
+          {
+            subtitle: 'سُورَةُ الفَلَقِ (مكية • ٥ آيات)',
+            verses: [
+              { num: 1, text: 'قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ', tafsir: 'قل -أيها الرسول-: أعوذ وأعتصم برب الفلق، وهو الصبح.' },
+              { num: 2, text: 'مِن شَرِّ مَا خَلَقَ', tafsir: 'من شر جميع المخلوقات وأذاها.' },
+              { num: 3, text: 'وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ', tafsir: 'ومن شر ليل شديد الظلمة إذا دخل وتغلغل، وما فيه من الشرور والمؤذيات.' },
+              { num: 4, text: 'وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِي ٱلۡعُقَدِ', tafsir: 'ومن شر الساحرات اللاتي ينفخن فيما يعقدن من عُقَد بقصد السحر.' },
+              { num: 5, text: 'وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ', tafsir: 'ومن شر حاسد مبغض للناس إذا حسدهم على ما وهبهم الله من نعم، وأراد زوالها عنهم، وإيقاع الأذى بهم.' }
+            ]
+          },
+          {
+            subtitle: 'سُورَةُ النَّاسِ (مكية • ٦ آيات)',
+            verses: [
+              { num: 1, text: 'قُلۡ أَعُوذُ بِرَبِّ ٱلنَّاسِ', tafsir: 'قل -أيها الرسول-: أعوذ وأعتصم برب الناس، القادر وحده على ردِّ شر الوسواس.' },
+              { num: 2, text: 'مَلِكِ ٱلنَّاسِ', tafsir: 'ملك الناس المتصرف في كل شؤونهم، الغنيِّ عنهم.' },
+              { num: 3, text: 'إِلَٰهِ ٱلنَّاسِ', tafsir: 'إله الناس الذي لا معبود بحق سواه.' },
+              { num: 4, text: 'مِن شَرِّ ٱلۡوَسۡوَاسِ ٱلۡخَنَّاسِ', tafsir: 'من أذى الشيطان الذي يوسوس عند الغفلة، ويختفي عند ذكر الله.' },
+              { num: 5, text: 'ٱلَّذِي يُوَسۡوِسُ فِي صُدُورِ ٱلنَّاسِ', tafsir: 'الذي يبثُّ الشر والشكوك في صدور الناس.' },
+              { num: 6, text: 'مِنَ ٱلۡجِنَّةِ وَٱلنَّاسِ', tafsir: 'من شياطين الجن والإنس.' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = 'rafiq_pwa_state_v1';
+    const DAY_NAMES = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function normalizeAr(str) {
+      return (str || '')
+        .toLowerCase()
+        .replace(/[\u064B-\u065F\u0670]/g, '')
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/[^\u0600-\u06FFa-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function defaultState() {
+      const dow = new Date().getDay();
+      return {
+        activeDate: todayKey(),
+        morningTime: '11:00',
+        intervalHours: 4,
+        soundEnabled: true,
+        autoWird: true,
+        showTafsir: true,
+        quranFontPx: 23,
+        wirdIndex: 0,
+        quranStreak: 0,
+        lastQuranDoneDate: null,
+        totalCompletedEver: 0,
+        lastReminderSlot: null,
+        tasks: [
+          { id: 'wird-daily', title: 'الورد اليومي للقرآن الكريم والتفسير', done: false, isWird: true, createdAt: Date.now() }
+        ],
+        habits: {
+          'مراجعة النواقص والطلبيات': { title: 'مراجعة النواقص والطلبيات', count: 3, doneCount: 3, days: { [dow]: 2 }, seed: true },
+          'التأكد من أذكار الصباح والمساء': { title: 'التأكد من أذكار الصباح والمساء', count: 4, doneCount: 4, days: { [dow]: 2 }, seed: true },
+          'ممارسة رياضة خفيفة / مشي': { title: 'ممارسة رياضة خفيفة / مشي', count: 2, doneCount: 1, days: { [dow]: 1 }, seed: true },
+          'متابعة المواعيد والمكالمات المهمة': { title: 'متابعة المواعيد والمكالمات المهمة', count: 2, doneCount: 2, days: { [dow]: 1 }, seed: true }
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const merged = { ...defaultState(), ...JSON.parse(raw) };
+        if (merged.activeDate !== todayKey()) {
+          merged.activeDate = todayKey();
+          merged.lastReminderSlot = null;
+          if (merged.lastQuranDoneDate) merged.wirdIndex = (merged.wirdIndex + 1) % QURAN_WIRDS.length;
+          merged.tasks = merged.autoWird
+            ? [{ id: 'wird-daily', title: 'الورد اليومي للقرآن الكريم والتفسير', done: false, isWird: true, createdAt: Date.now() }]
+            : [];
+        }
+        return merged;
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast toast-${type}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 3200);
+    }
+
+    function playChime() {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [523.25, 659.25].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.14);
+          gain.gain.setValueAtTime(0.001, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.08, now + i * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.42);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.45);
+        });
+      } catch {}
+    }
+
+    function parseTimeToMins(t) {
+      const [h, m] = (t || '11:00').split(':').map(Number);
+      return (isNaN(h) ? 11 : h) * 60 + (isNaN(m) ? 0 : m);
+    }
+
+    function formatMinsAr(totalMins) {
+      const norm = ((totalMins % 1440) + 1440) % 1440;
+      const h24 = Math.floor(norm / 60);
+      const m = norm % 60;
+      return `${h24 % 12 === 0 ? 12 : h24 % 12}:${String(m).padStart(2, '0')} ${h24 >= 12 ? 'م' : 'ص'}`;
+    }
+
+    function getReminderSlots() {
+      const start = parseTimeToMins(state.morningTime);
+      const step = Math.max(1, Number(state.intervalHours) || 4) * 60;
+      const slots = [];
+      for (let t = start; t < 1440; t += step) slots.push(t);
+      return slots;
+    }
+
+    function getNextReminderInfo() {
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const nextToday = getReminderSlots().find(s => s > nowMins);
+      if (nextToday !== undefined) return { label: formatMinsAr(nextToday), isTomorrow: false };
+      return { label: `غداً ${formatMinsAr(parseTimeToMins(state.morningTime))}`, isTomorrow: true };
+    }
+
+    function isAllTasksDone() {
+      return state.tasks.length > 0 && state.tasks.every(t => t.done);
+    }
+
+    function recordHabit(title, wasCompleted = false) {
+      const norm = normalizeAr(title);
+      if (!norm || norm.includes('الورد اليومي')) return;
+      const dow = new Date().getDay();
+      const existingKey = Object.keys(state.habits).find(k => normalizeAr(k) === norm);
+      const key = existingKey || title.trim();
+      if (!state.habits[key]) state.habits[key] = { title: title.trim(), count: 0, doneCount: 0, days: {}, seed: false };
+      state.habits[key].seed = false;
+      if (wasCompleted) state.habits[key].doneCount += 1;
+      else {
+        state.habits[key].count += 1;
+        state.habits[key].days[dow] = (state.habits[key].days[dow] || 0) + 1;
+      }
+    }
+
+    function addTask(rawTitle) {
+      const title = (rawTitle || '').trim();
+      if (!title) return;
+      if (state.tasks.some(t => normalizeAr(t.title) === normalizeAr(title))) {
+        showToast(`«${title}» موجودة بالفعل في قائمتك`, 'warning');
+        return;
+      }
+      state.tasks.unshift({ id: 't-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), title, done: false, isWird: false, createdAt: Date.now() });
+      recordHabit(title, false);
+      saveState();
+      renderAll();
+      showToast(`تمت إضافة: ${title}`, 'success');
+    }
+
+    function setTaskDone(taskId, doneState) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const wasAllDone = isAllTasksDone();
+      task.done = doneState;
+      if (doneState) {
+        state.totalCompletedEver += 1;
+        if (task.isWird) {
+          if (state.lastQuranDoneDate !== todayKey()) {
+            state.quranStreak += 1;
+            state.lastQuranDoneDate = todayKey();
+          }
+        } else recordHabit(task.title, true);
+      } else {
+        state.totalCompletedEver = Math.max(0, state.totalCompletedEver - 1);
+      }
+      saveState();
+      renderAll();
+      if (doneState && isAllTasksDone() && !wasAllDone) {
+        playChime();
+        showToast('أحسنت! خلّصت كل مهامك والورد — وضع الصمت مفعّل حتى غداً 11:00 ص 🌙', 'success');
+      } else if (doneState) {
+        showToast(`✓ أحسنت! تم إنجاز: ${task.title}`, 'success');
+      }
+    }
+
+    function removeTask(taskId) {
+      state.tasks = state.tasks.filter(t => t.id !== taskId);
+      saveState();
+      renderAll();
+    }
+
+    function getPredictedHabits() {
+      const dow = new Date().getDay();
+      const currentNorms = new Set(state.tasks.map(t => normalizeAr(t.title)));
+      return Object.values(state.habits)
+        .filter(h => !currentNorms.has(normalizeAr(h.title)))
+        .map(h => ({ ...h, score: (h.count || 0) * 2 + (h.doneCount || 0) + ((h.days && h.days[dow]) ? h.days[dow] * 3 : 0) + (h.seed ? -1 : 2) }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 5);
+    }
+
+    function handleUserCommand(inputText) {
+      const clean = (inputText || '').trim();
+      if (!clean) return;
+      const norm = normalizeAr(clean);
+      if (['خلصت كله', 'خلصت كل حاجه', 'خلصت كل المهام', 'تم الكل', 'انهيت كل', 'انتهيت من كل'].some(p => norm.includes(normalizeAr(p)))) {
+        state.tasks.forEach(t => { if (!t.done) setTaskDone(t.id, true); });
+        return;
+      }
+      const doneVerbs = ['خلصت', 'تم', 'انهيت', 'انتهيت من', 'انتهيت', 'عملت', 'قرات', 'قريت', 'شيل', 'شطب', 'احذف'];
+      const matchedVerb = doneVerbs.find(v => norm.startsWith(normalizeAr(v)) || norm.includes(normalizeAr(v) + ' '));
+      if (matchedVerb) {
+        const query = norm.replace(normalizeAr(matchedVerb), '').trim();
+        if (['قران', 'القران', 'ورد', 'الورد', 'مصحف', 'المصحف', 'سوره', 'صفحه', 'تفسير'].some(w => query.includes(w))) {
+          const wirdTask = state.tasks.find(t => t.isWird);
+          if (wirdTask && !wirdTask.done) { setTaskDone(wirdTask.id, true); return; }
+          showToast('الورد اليومي مُسجّل كمكتمل بالفعل اليوم ✓', 'info');
+          return;
+        }
+        const pending = state.tasks.filter(t => !t.done);
+        const qTokens = query.split(' ').filter(w => w.length >= 2);
+        let bestTask = null, bestScore = 0;
+        for (const t of pending) {
+          const tn = normalizeAr(t.title);
+          if (!query) continue;
+          if (tn.includes(query) || query.includes(tn)) { bestTask = t; bestScore = 100; break; }
+          const hits = qTokens.filter(tok => tn.includes(tok)).length;
+          if (hits > bestScore) { bestScore = hits; bestTask = t; }
+        }
+        if (bestTask && bestScore > 0) { setTaskDone(bestTask.id, true); return; }
+        showToast(`لم أجد مهمة معلقة مطابقة لـ «${query || clean}»`, 'warning');
+        return;
+      }
+      clean.split(/[،,؛;\n]+|\s+و\s+/).map(s => s.replace(/^و(?=\S{3,})/, '').trim()).filter(s => s.length >= 2).forEach(addTask);
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null, isListening = false;
+    function startOrStopVoice() {
+      const btn = document.getElementById('voice-btn');
+      const icon = document.getElementById('voice-btn-icon');
+      const badge = document.getElementById('speech-status-badge');
+      const tBox = document.getElementById('voice-transcript-box');
+      if (!SpeechRec) {
+        showToast('استخدم زر الميكروفون في كيبورد الآيفون للتحدث مباشرةً 🎙️', 'warning');
+        document.getElementById('command-input').focus();
+        return;
+      }
+      if (isListening && recognition) { recognition.stop(); return; }
+      try {
+        recognition = new SpeechRec();
+        recognition.lang = 'ar-EG';
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 1;
+        recognition.onstart = () => {
+          isListening = true; btn.classList.add('mic-pulse'); icon.textContent = '⏹️';
+          badge.classList.remove('hidden'); tBox.classList.remove('hidden');
+          tBox.textContent = 'تكلّم الآن... (مثال: «مراجعة الحسابات» أو «خلصت الورد»)';
+        };
+        recognition.onresult = (event) => {
+          let transcript = '';
+          for (let i = 0; i < event.results.length; i++) transcript += event.results[i][0].transcript;
+          tBox.textContent = `سمعتك: «${transcript}»`;
+          if (event.results[event.results.length - 1].isFinal) {
+            document.getElementById('command-input').value = transcript;
+            handleUserCommand(transcript);
+            setTimeout(() => tBox.classList.add('hidden'), 3500);
+          }
+        };
+        recognition.onerror = (e) => {
+          showToast(e.error === 'not-allowed' ? 'تم رفض إذن الميكروفون — استخدم كيبورد الآيفون' : 'تعذر التقاط الصوت، حاول مرة أخرى', 'warning');
+        };
+        recognition.onend = () => {
+          isListening = false; btn.classList.remove('mic-pulse'); icon.textContent = '🎙️'; badge.classList.add('hidden');
+        };
+        recognition.start();
+      } catch {
+        isListening = false;
+        showToast('تعذر تشغيل الميكروفون — استخدم الكتابة أو ميكروفون الكيبورد', 'warning');
+      }
+    }
+
+    function openReminderModal(isManualTest = false) {
+      if (isAllTasksDone() && !isManualTest) return;
+      const pending = state.tasks.filter(t => !t.done);
+      if (pending.length === 0) {
+        showToast('وضع الصمت مفعّل: لا توجد مهام معلقة اليوم حتى 11:00 ص غداً 🌙', 'success');
+        return;
+      }
+      playChime();
+      const modal = document.getElementById('reminder-modal');
+      document.getElementById('reminder-title').textContent = `تذكير كل ${state.intervalHours} ساعات — عملت إيه؟`;
+      document.getElementById('reminder-body').textContent = `متبقي لديك ${pending.length} ${pending.length === 1 ? 'مهمة' : 'مهام'} غير منجزة اليوم.`;
+      const listEl = document.getElementById('reminder-pending-list');
+      listEl.innerHTML = '';
+      pending.forEach(t => {
+        const row = document.createElement('div');
+        row.className = 'card-soft row-between';
+        row.innerHTML = `<span style="font-size:13px;">${t.isWird ? '📖 ' : ''}${escapeHtml(t.title)}</span><button type="button" class="btn btn-success btn-sm">خلصتها</button>`;
+        row.querySelector('button').addEventListener('click', () => {
+          setTaskDone(t.id, true);
+          if (isAllTasksDone()) modal.classList.remove('open');
+          else openReminderModal(false);
+        });
+        listEl.appendChild(row);
+      });
+      document.getElementById('reminder-open-wird-btn').classList.toggle('hidden', !pending.some(t => t.isWird));
+      modal.classList.add('open');
+      if ('Notification' in window && Notification.permission === 'granted' && !isManualTest) {
+        new Notification('رفيق — متابعة مهامك', { body: `متبقي ${pending.length} مهام اليوم.` });
+      }
+    }
+
+    function checkScheduledReminder() {
+      if (isAllTasksDone() || state.tasks.length === 0) return;
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const currentSlot = getReminderSlots().find(s => nowMins >= s && nowMins < s + 5);
+      if (currentSlot !== undefined && state.lastReminderSlot !== currentSlot) {
+        state.lastReminderSlot = currentSlot;
+        saveState();
+        openReminderModal(false);
+      }
+    }
+
+    function renderStatusBanner() {
+      const banner = document.getElementById('status-banner');
+      const nowMins = new Date().getHours() * 60 + new Date().getMinutes();
+      const morningMins = parseTimeToMins(state.morningTime);
+      if (isAllTasksDone()) {
+        banner.className = 'status-banner silence';
+        banner.innerHTML = `<div><p class="status-title">🔇 وضع الصمت مفعّل — أتممت كل مهامك!</p><p class="status-sub">لن أرسل أي تذكير اليوم. نلقاك غداً الساعة ${formatMinsAr(morningMins)}.</p></div><span style="font-size:24px;">🌙</span>`;
+      } else {
+        const next = getNextReminderInfo();
+        banner.className = 'status-banner';
+        banner.innerHTML = `<div class="flex-1"><p class="status-title">${nowMins >= morningMins ? '⏰ التذكيرات نشطة كل ' + state.intervalHours + ' ساعات' : '🌅 في انتظار سؤال الصباح الساعة ' + formatMinsAr(morningMins)}</p><p class="status-sub">التذكير القادم: <strong style="color:var(--text);">${next.label}</strong> • يتوقف عند إنهاء كل المهام</p></div><span class="pill pill-primary">نشط</span>`;
+      }
+    }
+
+    function renderTasks() {
+      const list = document.getElementById('tasks-list');
+      const total = state.tasks.length;
+      const done = state.tasks.filter(t => t.done).length;
+      const pending = total - done;
+      document.getElementById('progress-label').textContent = `${done} / ${total} مكتملة`;
+      document.getElementById('progress-bar').style.width = total ? `${Math.round((done / total) * 100)}%` : '0%';
+      document.getElementById('pending-count-pill').textContent = pending > 0 ? `متبقي ${pending}` : 'الكل منجز ✓';
+      document.getElementById('silence-until-time').textContent = formatMinsAr(parseTimeToMins(state.morningTime));
+      document.getElementById('next-reminder-text').textContent = isAllTasksDone() ? 'وضع الصمت حتى غداً 🔇' : `التذكير القادم: ${getNextReminderInfo().label}`;
+      document.getElementById('all-done-empty').classList.toggle('hidden', !isAllTasksDone());
+      list.innerHTML = '';
+      state.tasks.forEach(t => {
+        const row = document.createElement('div');
+        row.className = `task-item${t.done ? ' done' : ''}`;
+        row.innerHTML = `
+          <button type="button" class="check-btn" aria-label="تبديل الحالة">${t.done ? '✓' : ''}</button>
+          <div class="flex-1">
+            <div class="task-title">${t.isWird ? '📖 ' : ''}${escapeHtml(t.title)}</div>
+            ${t.isWird ? '<div class="task-sub">مهمة يومية ثابتة — اضغط «اقرأ» لفتح الصفحة بالتفسير</div>' : ''}
+          </div>
+          ${t.isWird
+            ? '<button type="button" class="btn btn-sm open-wird-btn" style="background:var(--primary-soft);color:var(--primary);">اقرأ</button>'
+            : '<button type="button" class="del-btn" title="حذف">✕</button>'}`;
+        row.querySelector('.check-btn').addEventListener('click', () => setTaskDone(t.id, !t.done));
+        if (t.isWird) row.querySelector('.open-wird-btn').addEventListener('click', () => switchTab('quran'));
+        else row.querySelector('.del-btn').addEventListener('click', () => removeTask(t.id));
+        list.appendChild(row);
+      });
+    }
+
+    function renderPredictions() {
+      const container = document.getElementById('predictions-list');
+      const preds = getPredictedHabits();
+      container.innerHTML = '';
+      if (!preds.length) {
+        container.innerHTML = '<span class="muted-xs">أضفت كل المهام المتوقعة لليوم ✓</span>';
+        return;
+      }
+      preds.forEach(p => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'chip';
+        chip.textContent = `+ ${p.title}`;
+        chip.addEventListener('click', () => addTask(p.title));
+        container.appendChild(chip);
+      });
+    }
+
+    function renderQuran() {
+      const select = document.getElementById('wird-selector');
+      if (!select.options.length) {
+        QURAN_WIRDS.forEach((w, idx) => {
+          const opt = document.createElement('option');
+          opt.value = idx; opt.textContent = w.label; select.appendChild(opt);
+        });
+      }
+      select.value = state.wirdIndex;
+      const wird = QURAN_WIRDS[state.wirdIndex] || QURAN_WIRDS[0];
+      document.getElementById('wird-meta').textContent = wird.meta;
+      document.getElementById('wird-title').textContent = wird.title;
+      document.getElementById('quran-streak-label').textContent = `${state.quranStreak} يوم`;
+      document.getElementById('toggle-tafsir-btn').textContent = state.showTafsir ? 'إخفاء التفسير' : 'إظهار التفسير';
+      const content = document.getElementById('wird-content');
+      content.innerHTML = '';
+      wird.sections.forEach(sec => {
+        if (sec.subtitle) {
+          const band = document.createElement('div');
+          band.className = 'surah-band';
+          band.textContent = sec.subtitle;
+          content.appendChild(band);
+        }
+        sec.verses.forEach(v => {
+          const block = document.createElement('div');
+          block.className = 'ayah-block';
+          const p = document.createElement('p');
+          p.className = 'quran-text';
+          p.style.fontSize = `${state.quranFontPx}px`;
+          p.innerHTML = `${escapeHtml(v.text)} <span class="ayah-num">${v.num}</span>`;
+          block.appendChild(p);
+          if (state.showTafsir) {
+            const taf = document.createElement('div');
+            taf.className = 'tafsir-box';
+            taf.innerHTML = `<span class="tafsir-label">التفسير الميسر:</span> ${escapeHtml(v.tafsir)}`;
+            block.appendChild(taf);
+          }
+          content.appendChild(block);
+        });
+      });
+      const wirdTask = state.tasks.find(t => t.isWird);
+      const btn = document.getElementById('complete-wird-btn');
+      btn.textContent = (wirdTask && wirdTask.done) ? '✓ تم إتمام ورد اليوم' : '✓ أتممت قراءة ورد اليوم';
+      btn.disabled = Boolean(wirdTask && wirdTask.done);
+    }
+
+    function renderLearn() {
+      const habits = Object.values(state.habits).sort((a, b) => (b.count + b.doneCount) - (a.count + a.doneCount));
+      document.getElementById('stat-total-done').textContent = state.totalCompletedEver;
+      document.getElementById('stat-quran-streak').textContent = state.quranStreak;
+      document.getElementById('stat-learned-count').textContent = habits.length;
+      const list = document.getElementById('learned-habits-list');
+      list.innerHTML = '';
+      habits.forEach(h => {
+        const rate = h.count > 0 ? Math.min(100, Math.round((h.doneCount / h.count) * 100)) : 0;
+        const row = document.createElement('div');
+        row.className = 'card-soft';
+        row.innerHTML = `<div class="row-between" style="font-size:13px;margin-bottom:6px;"><strong>${escapeHtml(h.title)}</strong><span class="muted-xs mono">${h.seed ? 'مقترح مبدئي' : `تكررت ${h.count} مرة`}</span></div><div class="progress-track" style="height:6px;"><div class="progress-fill" style="width:${rate}%;background:var(--primary);"></div></div>`;
+        list.appendChild(row);
+      });
+    }
+
+    function renderSettings() {
+      document.getElementById('setting-morning-time').value = state.morningTime;
+      document.getElementById('setting-interval-hours').value = state.intervalHours;
+      document.getElementById('setting-sound').checked = state.soundEnabled;
+      document.getElementById('setting-auto-wird').checked = state.autoWird;
+      document.getElementById('schedule-preview').innerHTML = `<strong style="color:var(--text);">مواعيد التذكير اليومية المحسوبة:</strong><br><span class="mono">${getReminderSlots().map(formatMinsAr).join('  ←  ')}</span><br>يتوقف التذكير تلقائياً فور إنهاء كل مهامك والورد اليومي.`;
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tabId}`));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+    }
+
+    function renderAll() {
+      const d = new Date();
+      document.getElementById('today-date-label').textContent = `${DAY_NAMES[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}`;
+      renderStatusBanner(); renderTasks(); renderPredictions(); renderQuran(); renderLearn(); renderSettings();
+    }
+
+    // Event Wiring
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.getElementById('command-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('command-input');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      handleUserCommand(val);
+    });
+    document.getElementById('voice-btn').addEventListener('click', startOrStopVoice);
+    document.getElementById('refresh-predictions').addEventListener('click', renderPredictions);
+    document.querySelectorAll('.quick-cmd').forEach(b => b.addEventListener('click', () => handleUserCommand(b.dataset.quickCmd)));
+    document.getElementById('btn-complete-all').addEventListener('click', () => state.tasks.forEach(t => { if (!t.done) setTaskDone(t.id, true); }));
+    document.getElementById('btn-test-reminder').addEventListener('click', () => openReminderModal(true));
+    document.getElementById('reminder-close').addEventListener('click', () => document.getElementById('reminder-modal').classList.remove('open'));
+    document.getElementById('reminder-voice-btn').addEventListener('click', () => { document.getElementById('reminder-modal').classList.remove('open'); switchTab('today'); startOrStopVoice(); });
+    document.getElementById('reminder-open-wird-btn').addEventListener('click', () => { document.getElementById('reminder-modal').classList.remove('open'); switchTab('quran'); });
+    document.getElementById('wird-selector').addEventListener('change', e => { state.wirdIndex = Number(e.target.value) || 0; saveState(); renderQuran(); });
+    document.getElementById('prev-wird-btn').addEventListener('click', () => { state.wirdIndex = (state.wirdIndex - 1 + QURAN_WIRDS.length) % QURAN_WIRDS.length; saveState(); renderQuran(); });
+    document.getElementById('next-wird-btn').addEventListener('click', () => { state.wirdIndex = (state.wirdIndex + 1) % QURAN_WIRDS.length; saveState(); renderQuran(); });
+    document.getElementById('toggle-tafsir-btn').addEventListener('click', () => { state.showTafsir = !state.showTafsir; saveState(); renderQuran(); });
+    document.getElementById('font-inc').addEventListener('click', () => { state.quranFontPx = Math.min(34, state.quranFontPx + 2); saveState(); renderQuran(); });
+    document.getElementById('font-dec').addEventListener('click', () => { state.quranFontPx = Math.max(17, state.quranFontPx - 2); saveState(); renderQuran(); });
+    document.getElementById('complete-wird-btn').addEventListener('click', () => {
+      let w = state.tasks.find(t => t.isWird);
+      if (!w) { w = { id: 'wird-daily', title: 'الورد اليومي للقرآن الكريم والتفسير', done: false, isWird: true, createdAt: Date.now() }; state.tasks.push(w); }
+      setTaskDone(w.id, true);
+    });
+    document.getElementById('setting-morning-time').addEventListener('change', e => { state.morningTime = e.target.value || '11:00'; state.lastReminderSlot = null; saveState(); renderAll(); });
+    document.getElementById('setting-interval-hours').addEventListener('change', e => { state.intervalHours = Number(e.target.value) || 4; state.lastReminderSlot = null; saveState(); renderAll(); });
+    document.getElementById('setting-sound').addEventListener('change', e => { state.soundEnabled = e.target.checked; saveState(); });
+    document.getElementById('setting-auto-wird').addEventListener('change', e => { state.autoWird = e.target.checked; saveState(); });
+    document.getElementById('btn-enable-notifications').addEventListener('click', async () => {
+      if (!('Notification' in window)) { showToast('هذا المتصفح لا يدعم إشعارات النظام', 'warning'); return; }
+      const perm = await Notification.requestPermission();
+      showToast(perm === 'granted' ? 'تم تفعيل الإشعارات بنجاح ✓' : 'لم يتم منح إذن الإشعارات', perm === 'granted' ? 'success' : 'warning');
+    });
+    document.getElementById('btn-reset-demo').addEventListener('click', () => {
+      state.lastReminderSlot = null;
+      state.tasks = state.autoWird ? [{ id: 'wird-daily', title: 'الورد اليومي للقرآن الكريم والتفسير', done: false, isWird: true, createdAt: Date.now() }] : [];
+      saveState(); renderAll(); showToast('تم بدء يوم جديد! إيه المهام المطلوبة النهاردة؟', 'info'); switchTab('today');
+    });
+
+    // Register Offline Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    renderAll();
+    setInterval(() => { renderStatusBanner(); checkScheduledReminder(); }, 30000);
+  </script>
+</body>
+</html>
